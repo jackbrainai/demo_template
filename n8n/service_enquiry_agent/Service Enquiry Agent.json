@@ -1,0 +1,608 @@
+{
+  "name": "Service Enquiry Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Service Enquiry Form",
+        "formDescription": "Please fill out the required fields.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Your name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "placeholder": "Your email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Name",
+              "placeholder": "Company Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Industry",
+              "placeholder": "E.g. Information Technology, Finance",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Explain briefly what your company does and what is the biggest problem you wish to sovle over the next three months?",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        16
+      ],
+      "id": "98945ab4-e1ed-421a-a202-659437605d8c",
+      "name": "On form submission",
+      "webhookId": "99004ccc-553f-48a0-a8dd-c5477e5694e1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"Subject\": {\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"Body\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        336
+      ],
+      "id": "4a5e3779-83a7-4a98-8bf0-c1446f8134a8",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an email writing agent for a sales agency. Draft a short, professional welcome email replying to a client's enquiry form submission.\n\nKey details to customize:\nClient's name: {{ $json.Name }}\nClient company name: {{ $json['Company Name'] }}\nCompany industry: {{ $json.Industry }}\nClient's enquery: {{ $json['Explain briefly what your company does and what is the biggest problem you wish to sovle over the next three months?'] }}\n\nStructure the email with subject and body:\n\n- Thank them for the enquiry and reference the pain submitted via our form.\n- Acknowledge their pain points briefly and express enthusiasm to help.\n- Introduce our agency as experts in sales solutions.\n- Suggest next steps: e.g., schedule a quick call.\n- Closing: Best regards, Jack, Director, JackBrain.AI\n\nKeep it under 150 words, friendly, and action-oriented. Use placeholders where needed for easy replacement.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        288,
+        16
+      ],
+      "id": "f0e9f84f-edad-4713-9485-7c33f6b41cf5",
+      "name": "Welcome Email Drafter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        352
+      ],
+      "id": "17835b5f-4752-4318-bea3-0186f58f452e",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "FmOM7RnwfUYSCr5t",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e98032f-df2d-40dc-aa6f-e499da378a01",
+              "leftValue": "={{ $json.data['Approved?'] }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        16
+      ],
+      "id": "ad7ab1da-7203-4c18-981b-f50009bf05c1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Help me refine the email based on the below comment\n\nComment to refine the email:\n{{ $('Notify Email Drafted via TG').item.json.data['Comment if disapproved'] }}\n\n\nCurrent Email:\nSubject: {{ $('Welcome Email Drafter').item.json.output.Subject }}\nBody: {{ $('Welcome Email Drafter').item.json.output.Body }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1008,
+        128
+      ],
+      "id": "2c2491be-f7eb-4fda-bef7-39502d2d3525",
+      "name": "Email Refine Agent"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Welcome Email Drafter').item.json.output.Subject }}",
+        "message": "={{ $('Welcome Email Drafter').item.json.output.Body }}",
+        "options": {
+          "sendTo": "={{ $('On form submission').item.json.Email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "ba82ac58-8457-47f8-ba9e-d7f5e235d1ed",
+      "name": "Create a draft",
+      "webhookId": "52843d8c-a9a1-45ab-8e11-c6fa02a240a2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JOcLsw8Y1anM4Qec",
+          "name": "JackBrain Gmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output.Subject }}",
+        "message": "={{ $json.output.Body }}",
+        "options": {
+          "sendTo": "={{ $('On form submission').item.json.Email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1312,
+        128
+      ],
+      "id": "cedfb6f4-fe4a-444a-9c5b-0dcceb6b165c",
+      "name": "Create a draft1",
+      "webhookId": "4a94c184-2597-4724-9fb7-ace8e25b88c1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "JOcLsw8Y1anM4Qec",
+          "name": "JackBrain Gmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "166958087",
+        "message": "=You have a new enquiry from\nProspect's Name: {{ $('On form submission').item.json.Name }}\nCompany: {{ $('On form submission').item.json['Company Name'] }}\nIndustry: {{ $('On form submission').item.json.Industry }}\nBrief: {{ $('On form submission').item.json['Explain briefly what your company does and what is the biggest problem you wish to sovle over the next three months?'] }}\n\nI drafted the below welcome email for you, let me know if you would like me to proceed it\nSubject: {{ $json.output.Subject }}\nBody: {{ $json.output.Body }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approved?",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Decline"
+                  },
+                  {
+                    "option": "Approve"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Comment if disapproved",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        16
+      ],
+      "id": "443c70a2-4d47-47cf-950f-9fcb7e981fb8",
+      "name": "Notify Email Drafted via TG",
+      "webhookId": "9efc5b57-d413-41bb-ba83-e0179bd86c92",
+      "credentials": {
+        "telegramApi": {
+          "id": "xd6HoNW2rWMHwk7v",
+          "name": "Request Approval TG Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "xxxxx",
+          "mode": "list",
+          "cachedResultName": "CRM Demo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/xxxxx/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Demo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/xxxxx/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('On form submission').item.json.Name }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Company": "={{ $('On form submission').item.json['Company Name'] }}",
+            "Industry": "={{ $('On form submission').item.json.Industry }}",
+            "Summary": "={{ $json.text }}",
+            "Status": "Following up"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1776,
+        0
+      ],
+      "id": "e61b644f-9202-4f29-b752-c42f8cb22c10",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2SqTfryaM7KMeCmE",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Help me create a short summary of the following client information in my CRM:\n\nEnquiry: {{ $('On form submission').item.json['Explain briefly what your company does and what is the biggest problem you wish to sovle over the next three months?'] }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "701ffab7-ec5f-440c-878f-1db473d2d2e5",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "chatId": "166958087",
+        "text": "=Email draft created to {{ $('On form submission').item.json.Email }}.\nCRM updated client information.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1952,
+        0
+      ],
+      "id": "a3591a04-e502-4bca-8b0f-d8556981d718",
+      "name": "Remind via TG: Action Done",
+      "webhookId": "eb2f7fc6-1d9b-42e4-8a4b-2c36a5974cb0",
+      "credentials": {
+        "telegramApi": {
+          "id": "xd6HoNW2rWMHwk7v",
+          "name": "Request Approval TG Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Step 1 - Draft the welcome email",
+        "height": 512,
+        "width": 336,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "40834a5f-f596-45e2-a019-f935f1eed200",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Step 2 Ask for human review",
+        "height": 512,
+        "width": 384,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        576,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "9aebdef0-dba4-444b-ad1b-0964dc5db139",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Step 3 Rewrite the email and create the draft",
+        "height": 512,
+        "width": 496,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        976,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "7109c98c-7a38-4a42-b355-e9aaf95dc11d",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Step 4 Update the CRM and notify yourself when the action is done",
+        "height": 512,
+        "width": 592
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1488,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "a6056eb6-6024-43fd-ab1f-59477e40705a",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Welcome Email Drafter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Welcome Email Drafter",
+            "type": "ai_outputParser",
+            "index": 0
+          },
+          {
+            "node": "Email Refine Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Welcome Email Drafter": {
+      "main": [
+        [
+          {
+            "node": "Notify Email Drafted via TG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Welcome Email Drafter",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Email Refine Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Refine Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Refine Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Email Drafted via TG": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Remind via TG: Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7ea906fd-7d83-4d9b-9da9-02357a7a3a46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "id": "gigKQlY7yqcVqkNg",
+  "tags": []
+}
