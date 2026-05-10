@@ -1,0 +1,467 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Sequential Agent
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/cohere:0.0.10@026df43812ff0d023ab754d59fa8ad508bada3f88325ca2d58efdb9755a1a64d
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openrouter:0.0.42@598b8e664793c0c6ab47c208fd857ebc097ec6522cb0ce7918978d1cba546004
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        sourceType: start
+        targetType: llm
+      id: 1778328953381-llm
+      selected: false
+      source: '1778328953381'
+      sourceHandle: source
+      target: llm
+      targetHandle: target
+      type: custom
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: agent
+      id: llm-source-1778329000919-target
+      selected: false
+      source: llm
+      sourceHandle: source
+      target: '1778329000919'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: agent
+        targetType: knowledge-retrieval
+      id: 1778329000919-source-1778329793346-target
+      source: '1778329000919'
+      sourceHandle: source
+      target: '1778329793346'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1778329793346-source-1778329744939-target
+      source: '1778329793346'
+      sourceHandle: source
+      target: '1778329744939'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1778329744939-source-answer-target
+      source: '1778329744939'
+      sourceHandle: source
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables: []
+      height: 72
+      id: '1778328953381'
+      position:
+        x: -252.76202562968572
+        y: 272.2156197400356
+      positionAbsolute:
+        x: -252.76202562968572
+        y: 272.2156197400356
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 10
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: deepseek/deepseek-chat
+          provider: langgenius/openrouter/openrouter
+        prompt_template:
+        - id: 3e8a9b54-12f8-448f-9766-e6691096dbca
+          role: system
+          text: 'You are a Retrieval Specialist. Your goal is to take a raw user research
+            request and fine it into two specific search queries.
+
+
+            - online_search_query: Optimized for a broad web search (Tavily).
+
+            - kb_search_query: Optimized for internal technical documentation and
+            private knowledge bases.'
+        selected: false
+        structured_output:
+          schema:
+            additionalProperties: false
+            properties:
+              kb_search_query:
+                description: Optimized for internal technical documentation and private
+                  knowledge bases.
+                type: string
+              online_search_query:
+                description: Optimized for a broad web search (Tavily).
+                type: string
+            required:
+            - online_search_query
+            - kb_search_query
+            type: object
+        structured_output_enabled: true
+        title: Prompt Refiner
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: llm
+      position:
+        x: 49.78820103554261
+        y: 288
+      positionAbsolute:
+        x: 49.78820103554261
+        y: 288
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1778329744939.text#}}'
+        selected: true
+        title: Answer
+        type: answer
+        variables: []
+      height: 101
+      id: answer
+      position:
+        x: 1234.9886331871403
+        y: 288
+      positionAbsolute:
+        x: 1234.9886331871403
+        y: 288
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        agent_parameters:
+          instruction:
+            type: constant
+            value: 'You are a Professional Researcher. Using the provided search tool,
+              investigate the topic thoroughly. Focus on accuracy and credible sources.
+
+
+              Instructions:
+
+              - Summarize the core facts into a concise "finding" string.
+
+              - Extract all relevant source URLs into a list.'
+          maximum_iterations:
+            type: constant
+            value: 10
+          model:
+            type: constant
+            value:
+              completion_params: {}
+              mode: chat
+              model: x-ai/grok-4.1-fast
+              model_type: llm
+              provider: langgenius/openrouter/openrouter
+              type: model-selector
+          query:
+            type: constant
+            value: '{{#llm.structured_output.online_search_query#}}'
+          tools:
+            type: constant
+            value:
+            - enabled: true
+              extra:
+                description: A search engine tool built specifically for AI agents
+                  (LLMs), delivering real-time, accurate, and factual results at speed.
+              parameters:
+                country:
+                  auto: 1
+                  value: null
+                end_date:
+                  auto: 1
+                  value: null
+                exclude_domains:
+                  auto: 1
+                  value: null
+                include_domains:
+                  auto: 1
+                  value: null
+                query:
+                  auto: 1
+                  value: null
+                search_depth:
+                  auto: 1
+                  value: null
+                start_date:
+                  auto: 1
+                  value: null
+                time_range:
+                  auto: 1
+                  value: null
+                topic:
+                  auto: 1
+                  value: null
+              provider_name: langgenius/tavily/tavily
+              provider_show_name: langgenius/tavily/tavily
+              settings:
+                auto_parameters:
+                  value:
+                    type: constant
+                    value: false
+                chunks_per_source:
+                  value:
+                    type: constant
+                    value: 3
+                include_answer:
+                  value:
+                    type: constant
+                    value: false
+                include_favicon:
+                  value:
+                    type: constant
+                    value: false
+                include_image_descriptions:
+                  value:
+                    type: constant
+                    value: false
+                include_images:
+                  value:
+                    type: constant
+                    value: false
+                include_raw_content:
+                  value:
+                    type: constant
+                    value: false
+                include_usage:
+                  value:
+                    type: constant
+                    value: false
+                max_results:
+                  value:
+                    type: constant
+                    value: 5
+                project_id:
+                  value:
+                    type: mixed
+                    value: null
+              tool_description: A search engine tool built specifically for AI agents
+                (LLMs), delivering real-time, accurate, and factual results at speed.
+              tool_label: Tavily Search
+              tool_name: tavily_search
+              type: builtin
+        agent_strategy_label: FunctionCalling
+        agent_strategy_name: function_calling
+        agent_strategy_provider_name: langgenius/agent/agent
+        meta:
+          minimum_dify_version: 1.7.0
+          version: 0.0.2
+        output_schema: {}
+        plugin_unique_identifier: langgenius/agent:0.0.34@4b41a374567eb7cb226ee2f851513794566956008f1166c63205efc921be72d8
+        selected: false
+        title: Researcher
+        tool_node_version: '2'
+        type: agent
+      height: 187
+      id: '1778329000919'
+      position:
+        x: 348.4908043255486
+        y: 288
+      positionAbsolute:
+        x: 348.4908043255486
+        y: 288
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1778329793346'
+          - result
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: deepseek/deepseek-r1
+          provider: langgenius/openrouter/openrouter
+        prompt_template:
+        - id: 5b0c0163-ca63-4355-a63f-82c7667c8ae0
+          role: system
+          text: 'You are a Technical Reporter. Your task is to take the "findings"
+            and "urls" provided by the Research Agent and format them into a clean,
+            easy-to-read Markdown report.
+
+
+            Requirements:
+
+            Use # for the main title and ## for sub-sections.
+
+            Use bullet points for key takeaways.
+
+            Create a "Sources" section at the bottom linking the provided URLs.
+
+            Ensure the tone is objective and professional.
+
+            Output Format: Markdown String only.'
+        - id: 7798400a-788f-430c-9e6b-41903db53420
+          role: user
+          text: 'Context from KB:
+
+            {{#context#}}
+
+
+            Finding from online:
+
+            {{#1778329000919.text#}}'
+        selected: false
+        title: Report Drafter
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1778329744939'
+      position:
+        x: 934.3336386604449
+        y: 288
+      positionAbsolute:
+        x: 934.3336386604449
+        y: 288
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - H5z9rVFrBCZwoY9uW9ftCEOOxtwZTmWao84aYXVUj2y2BBu4qDwF7KXaz2nHcE7O
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: rerank-english-v3.0
+            provider: langgenius/cohere/cohere
+          top_k: 4
+        query_attachment_selector: []
+        query_variable_selector:
+        - llm
+        - structured_output
+        - kb_search_query
+        retrieval_mode: multiple
+        selected: false
+        title: Knowledge Retrieval
+        type: knowledge-retrieval
+      height: 89
+      id: '1778329793346'
+      position:
+        x: 640.3965049264862
+        y: 288
+      positionAbsolute:
+        x: 640.3965049264862
+        y: 288
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: 173.78029782932686
+      y: 162.95606780965107
+      zoom: 0.7578582832552003
+  rag_pipeline_variables: []

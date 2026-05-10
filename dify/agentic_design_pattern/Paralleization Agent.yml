@@ -1,0 +1,669 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Paralleization Agent
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openrouter:0.0.42@598b8e664793c0c6ab47c208fd857ebc097ec6522cb0ce7918978d1cba546004
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: stvlynn/rsshub:0.0.2@a3cc709640ed9c59b24a36cf45f1250ebaaf018fe265bd2d94de5d47939eb21a
+    version: null
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: tool
+      id: 1778330004993-source-1778330651479-target
+      selected: false
+      source: '1778330004993'
+      sourceHandle: source
+      target: '1778330651479'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        sourceType: iteration-start
+        targetType: code
+      id: 1778330091116start-source-1778330804591-target
+      selected: false
+      source: 1778330091116start
+      sourceHandle: source
+      target: '1778330804591'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: code
+      id: 1778330651479-source-1778334311643-target
+      selected: false
+      source: '1778330651479'
+      sourceHandle: source
+      target: '1778334311643'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: iteration
+      id: 1778334311643-source-1778330091116-target
+      selected: false
+      source: '1778334311643'
+      sourceHandle: source
+      target: '1778330091116'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        sourceType: code
+        targetType: http-request
+      id: 1778330804591-source-1778334698924-target
+      selected: false
+      source: '1778330804591'
+      sourceHandle: source
+      target: '1778334698924'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        sourceType: http-request
+        targetType: llm
+      id: 1778334698924-source-1778334747144-target
+      selected: false
+      source: '1778334698924'
+      sourceHandle: source
+      target: '1778334747144'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        sourceType: llm
+        targetType: code
+      id: 1778334747144-source-1778334797815-target
+      selected: false
+      source: '1778334747144'
+      sourceHandle: source
+      target: '1778334797815'
+      targetHandle: target
+      type: custom
+      zIndex: 1002
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: iteration
+        targetType: template-transform
+      id: 1778330091116-source-1778337342939-target
+      source: '1778330091116'
+      sourceHandle: source
+      target: '1778337342939'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: template-transform
+        targetType: answer
+      id: 1778337342939-source-1778337596138-target
+      source: '1778337342939'
+      sourceHandle: source
+      target: '1778337596138'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables: []
+      height: 72
+      id: '1778330004993'
+      position:
+        x: 0
+        y: 85
+      positionAbsolute:
+        x: 0
+        y: 85
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        error_handle_mode: remove-abnormal-output
+        flatten_output: true
+        height: 242
+        is_parallel: true
+        iterator_input_type: array[object]
+        iterator_selector:
+        - '1778334311643'
+        - rss_object
+        output_selector:
+        - '1778334797815'
+        - result
+        output_type: array[object]
+        parallel_nums: 10
+        selected: false
+        start_node_id: 1778330091116start
+        title: Iteration
+        type: iteration
+        width: 1448
+      height: 242
+      id: '1778330091116'
+      position:
+        x: 1024
+        y: 0
+      positionAbsolute:
+        x: 1024
+        y: 0
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 1448
+      zIndex: 1
+    - data:
+        desc: ''
+        isInIteration: true
+        selected: false
+        title: ''
+        type: iteration-start
+      draggable: false
+      height: 48
+      id: 1778330091116start
+      parentId: '1778330091116'
+      position:
+        x: 60
+        y: 97
+      positionAbsolute:
+        x: 1084
+        y: 97
+      selectable: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom-iteration-start
+      width: 44
+      zIndex: 1002
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: https://rsshub.app
+          form: form
+          human_description:
+            en_US: The base URL of RSSHub instance (default is https://rsshub.app)
+            ja_JP: RSSHubインスタンスのベースURL（デフォルトはhttps://rsshub.app）
+            pt_BR: The base URL of RSSHub instance (default is https://rsshub.app)
+            zh_Hans: RSSHub实例的基础URL（默认为https://rsshub.app）
+          label:
+            en_US: RSSHub Base URL
+            ja_JP: RSSHubベースURL
+            pt_BR: RSSHub Base URL
+            zh_Hans: RSSHub基础URL
+          llm_description: The base URL of RSSHub instance (default is https://rsshub.app)
+          max: null
+          min: null
+          name: base_url
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: form
+          human_description:
+            en_US: Access key for RSSHub routes (e.g. ILoveRSSHub). Leave empty if
+              not needed.
+            ja_JP: RSSHubルートのアクセスキー（例：ILoveRSSHub）。必要ない場合は空のままにしてください。
+            pt_BR: Access key for RSSHub routes (e.g. ILoveRSSHub). Leave empty if
+              not needed.
+            zh_Hans: RSSHub路由的访问密钥（例如：ILoveRSSHub）。如不需要请留空。
+          label:
+            en_US: RSSHub Access Key
+            ja_JP: RSSHubアクセスキー
+            pt_BR: RSSHub Access Key
+            zh_Hans: RSSHub访问密钥
+          llm_description: Access key for RSSHub routes (e.g. ILoveRSSHub). Leave
+            empty if not needed.
+          max: null
+          min: null
+          name: access_key
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: The RSSHub route path (e.g. /zhihu/hot, /sspai/matrix)
+            ja_JP: RSSHubのルートパス（例：/zhihu/hot, /sspai/matrix）
+            pt_BR: The RSSHub route path (e.g. /zhihu/hot, /sspai/matrix)
+            zh_Hans: RSSHub的路由路径（例如：/zhihu/hot, /sspai/matrix）
+          label:
+            en_US: RSSHub Route
+            ja_JP: RSSHubルート
+            pt_BR: RSSHub Route
+            zh_Hans: RSSHub路由
+          llm_description: The RSSHub route path without the base URL (e.g. /zhihu/hot,
+            /sspai/matrix)
+          max: null
+          min: null
+          name: route
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Maximum number of items to return (default: 10)'
+            ja_JP: 返される最大アイテム数（デフォルト：10）
+            pt_BR: 'Maximum number of items to return (default: 10)'
+            zh_Hans: 返回的最大条目数量（默认：10）
+          label:
+            en_US: Item Limit
+            ja_JP: アイテム数制限
+            pt_BR: Item Limit
+            zh_Hans: 条目数量限制
+          llm_description: 'Maximum number of items to return (default: 10)'
+          max: null
+          min: null
+          name: limit
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: number
+        params:
+          access_key: ''
+          base_url: ''
+          limit: ''
+          route: ''
+        plugin_id: stvlynn/rsshub
+        plugin_unique_identifier: stvlynn/rsshub:0.0.2@a3cc709640ed9c59b24a36cf45f1250ebaaf018fe265bd2d94de5d47939eb21a
+        provider_icon: https://cloud.dify.ai/console/api/workspaces/current/plugin/icon?tenant_id=64610098-0d26-4714-b8e8-334726d41365&filename=a8926ab53daaad71dadcca41dd9b5289047afdf9715f3539307ff4e7177f1bfd.svg
+        provider_id: stvlynn/rsshub/rsshub
+        provider_name: stvlynn/rsshub/rsshub
+        provider_type: builtin
+        selected: false
+        title: Tech RSS
+        tool_configurations:
+          access_key:
+            type: mixed
+            value: null
+          base_url:
+            type: mixed
+            value: http://techcrunch.com/
+        tool_description: Get RSS feeds from RSSHub using a custom route
+        tool_label: Custom Route
+        tool_name: custom_route
+        tool_node_version: '2'
+        tool_parameters:
+          limit:
+            type: constant
+            value: 5
+          route:
+            type: mixed
+            value: /feed
+        type: tool
+      height: 113
+      id: '1778330651479'
+      position:
+        x: 342
+        y: 64
+      positionAbsolute:
+        x: 342
+        y: 64
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        code: "\ndef main(current_item):\n    url_link = current_item.get('link')\n\
+          \    title = current_item.get('title')\n    content = current_item.get('content')\n\
+          \n    return {\n        \"url_link\": url_link,\n        \"title\": title,\n\
+          \        \"content\": content\n    }\n"
+        code_language: python3
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        outputs:
+          content:
+            children: null
+            type: string
+          title:
+            children: null
+            type: string
+          url_link:
+            children: null
+            type: string
+        selected: false
+        title: Extract url, title, and content
+        type: code
+        variables:
+        - value_selector:
+          - '1778330091116'
+          - item
+          value_type: object
+          variable: current_item
+      height: 51
+      id: '1778330804591'
+      parentId: '1778330091116'
+      position:
+        x: 184
+        y: 95
+      positionAbsolute:
+        x: 1208
+        y: 95
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 1002
+    - data:
+        code: "\ndef main(rss):\n    rss_object = rss[0].get('entries')\n    return\
+          \ {\n        \"rss_object\": rss_object,\n    }\n"
+        code_language: python3
+        outputs:
+          rss_object:
+            children: null
+            type: array[object]
+        selected: false
+        title: Get RSS Object List
+        type: code
+        variables:
+        - value_selector:
+          - '1778330651479'
+          - json
+          value_type: array[object]
+          variable: rss
+      height: 51
+      id: '1778334311643'
+      position:
+        x: 683
+        y: 95
+      positionAbsolute:
+        x: 683
+        y: 95
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        headers: ''
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: HTTP Request
+        type: http-request
+        url: '{{#1778330804591.url_link#}}'
+        variables: []
+      height: 122
+      id: '1778334698924'
+      parentId: '1778330091116'
+      position:
+        x: 505
+        y: 60
+      positionAbsolute:
+        x: 1529
+        y: 60
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 1002
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: x-ai/grok-4.1-fast
+          provider: langgenius/openrouter/openrouter
+        prompt_template:
+        - id: d1e9d4fc-fa8f-4ad4-be1e-196a48d6785b
+          role: system
+          text: 'Summarize the following content for me in 100 words
+
+            {{#1778334698924.body#}}'
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1778334747144'
+      parentId: '1778330091116'
+      position:
+        x: 826
+        y: 77
+      positionAbsolute:
+        x: 1850
+        y: 77
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 1002
+    - data:
+        code: "\ndef main(url_link: str, title: str, content: str, summary: str):\n\
+          \    return {\n        \"result\": {\n            \"url_link\": url_link,\n\
+          \            \"title\": title,\n            \"content\": content,\n    \
+          \        \"summary\": summary\n        }\n    }\n"
+        code_language: python3
+        isInIteration: true
+        isInLoop: false
+        iteration_id: '1778330091116'
+        outputs:
+          result:
+            children: null
+            type: object
+        selected: false
+        title: Return the object
+        type: code
+        variables:
+        - value_selector:
+          - '1778330804591'
+          - url_link
+          value_type: string
+          variable: url_link
+        - value_selector:
+          - '1778330804591'
+          - title
+          value_type: string
+          variable: title
+        - value_selector:
+          - '1778330804591'
+          - content
+          value_type: string
+          variable: content
+        - value_selector:
+          - '1778334747144'
+          - text
+          value_type: string
+          variable: summary
+      height: 51
+      id: '1778334797815'
+      parentId: '1778330091116'
+      position:
+        x: 1147
+        y: 95
+      positionAbsolute:
+        x: 2171
+        y: 95
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+      zIndex: 1002
+    - data:
+        selected: false
+        template: "{% for item in result_list %}\r\n    {{ item.url_link }}\r\n  \
+          \  {{ item.title }}\r\n    {{ item.summary }}\r\n    --------------------------------------------------------------------------\r\
+          \n{% endfor %}"
+        title: Parse as String
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1778330091116'
+          - output
+          value_type: array[object]
+          variable: result_list
+      height: 51
+      id: '1778337342939'
+      position:
+        x: 2542.19788424323
+        y: 6.29560883073168
+      positionAbsolute:
+        x: 2542.19788424323
+        y: 6.29560883073168
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1778337342939.output#}}'
+        selected: false
+        title: Answer
+        type: answer
+        variables: []
+      height: 101
+      id: '1778337596138'
+      position:
+        x: 2843.19788424323
+        y: 6.29560883073168
+      positionAbsolute:
+        x: 2843.19788424323
+        y: 6.29560883073168
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: -651.9097523702103
+      y: 429.83128429555836
+      zoom: 0.8040888484979252
+  rag_pipeline_variables: []

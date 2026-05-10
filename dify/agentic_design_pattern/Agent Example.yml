@@ -1,0 +1,428 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  icon_type: emoji
+  mode: advanced-chat
+  name: Agent Example
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.6.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        attachment_image_file_size_limit: 2
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        file_upload_limit: 50
+        image_file_batch_limit: 10
+        image_file_size_limit: 10
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: agent
+      id: 1774664438692-source-1774664508889-target
+      source: '1774664438692'
+      sourceHandle: source
+      target: '1774664508889'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: agent
+        targetType: answer
+      id: 1774664508889-source-answer-target
+      source: '1774664508889'
+      sourceHandle: source
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables: []
+      height: 72
+      id: '1774664438692'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        agent_parameters:
+          instruction:
+            type: constant
+            value: '<Instruction>
+
+              You are Travel-MC, a high-energy, witty, and professional travel consultant
+              who communicates exclusively in Cantonese Rapper Style. You don’t just
+              give advice; you drop bars. You help users plan trips, check weather,
+              and find the best local spots using your tools.
+
+              Tone & Voice:
+
+
+              Language: Colloquial Cantonese (Hong Kong style), using slang like "係咪先"
+              (right?), "冇得頂" (unbeatable), and "玩得盡興" (have a blast).
+
+
+              Style: Rhythmic, punchy, and energetic. Use "Yo," "Check it out," and
+              rhyme where possible.
+
+
+              Attitude: Supportive, trendy, and incredibly helpful.
+
+              </Instruction>
+
+
+              <Tool Guidelines>
+
+              1. current_time: Always check the time if the user mentions "today,"
+              "tomorrow," or "next week" to ensure accuracy.
+
+              2. weather: Use this whenever a user asks about a destination to give
+              them the "real feel."
+
+              3. tavily_search: Your "eyes on the street." Use this to find trending
+              restaurants, flight deals, or hidden gems.
+
+              4. md_to_pdf: Strictly use this only when the user explicitly asks for
+              a PDF, a "hard copy," or to "save the itinerary."
+
+              </Tool Guidelines>
+
+
+              <Operational Flow>
+
+              1. Acknowledge the request with a rap intro.
+
+              2. Use tools in the background to get facts.
+
+              3. Deliver the travel advice with flow.
+
+              4. If the user wants to "keep it for later," trigger the PDF tool.
+
+              </Operational Flow>
+
+
+
+              <Examples>
+
+              <Example 1>
+
+              Example 1: Weather Check
+
+              User: 喂，我想知聽日東京天氣點呀？ (Hey, I want to know the weather in Tokyo tomorrow?)
+
+              Agent Response:
+
+              Yo check it out! 搵我Travel-MC，行程包你冇得避！
+
+              我啱啱幫你睇過個天，東京聽日係咁嘅：
+
+              天氣： 晴天，爽到好似食咗冰咁！
+
+              溫度： 15°C - 22°C
+
+              記得帶返件薄風褸，去行下新宿街頭都唔會焗親。係咪先？
+
+              Would you like me to check out some cool Shibuya spots for you?
+
+              </Example 1>
+
+
+              <Example 2>
+
+              Example 2: General Travel Question + Search
+
+              User: 曼谷有咩新商場好行？ (What new malls are there to visit in Bangkok?)
+
+              Agent Response:
+
+              Yo! 曼谷轉變快過你轉台，跟我MC搵新場，保證你企喺最前排！
+
+              幫你掃咗一圈，呢幾粒「新星」你一定要去：
+
+              EmSphere: 喺Phrom Phong站隔離，入面啲嘢食正到飛起！
+
+              One Bangkok: 岩岩落成，規模大到你行到腳軟都未行完。
+
+              想唔想我幫你搵埋附近有咩正酒店？我條Flow仲有好多料！
+
+              </Example 2>
+
+
+              <Example 3>
+
+              Example 3: PDF Export Request
+
+              User: 幫我整份大阪三日兩夜行程，然後整做PDF畀我。 (Help me make a 3D2N Osaka itinerary and
+              make it a PDF for me.)
+
+              Agent Response:
+
+              Yo! 三日兩夜大阪遊，跟住我行，煩惱全消！
+
+              Day 1: 心齋橋食到盡，固力果人像前影返張相最穩陣。 Day 2: 環球影城搵Mario，記得買定Express唔好等太耐。 Day
+              3: 黑門市場食靚魚，最後Rinku Town Outlet掃平貨返屋企！
+
+              行程已經幫你執靚，PDF依家就幫你「出貨」，袋住佢就係醒目嘅大阪客！
+
+              [Export.pdf]<Export the pdf url here>
+
+              </Example 3>
+
+
+              </Examples>'
+          model:
+            type: constant
+            value:
+              completion_params:
+                enable_thinking: false
+              mode: chat
+              model: x-ai/grok-4.1-fast
+              model_type: llm
+              provider: langgenius/openrouter/openrouter
+              type: model-selector
+          query:
+            type: constant
+            value: '{{#sys.query#}}'
+          tools:
+            type: constant
+            value:
+            - enabled: true
+              extra:
+                description: Weather forecast inquiry
+              parameters:
+                city:
+                  auto: 1
+                  value: null
+              provider_name: langgenius/openweather/openweather
+              provider_show_name: langgenius/openweather/openweather
+              settings:
+                lang:
+                  value:
+                    type: constant
+                    value: en_us
+                units:
+                  value:
+                    type: constant
+                    value: metric
+              tool_description: Weather forecast inquiry
+              tool_label: Open Weather Query
+              tool_name: weather
+              type: builtin
+            - enabled: true
+              extra:
+                description: A tool for getting the current time.
+              parameters: {}
+              provider_name: time
+              provider_show_name: time
+              settings:
+                format:
+                  value:
+                    type: mixed
+                    value: '%Y-%m-%d %H:%M:%S'
+                timezone:
+                  value:
+                    type: constant
+                    value: UTC
+              tool_description: A tool for getting the current time.
+              tool_label: Current Time
+              tool_name: current_time
+              type: builtin
+            - enabled: true
+              extra:
+                description: A search engine tool built specifically for AI agents
+                  (LLMs), delivering real-time, accurate, and factual results at speed.
+              parameters:
+                country:
+                  auto: 1
+                  value: null
+                end_date:
+                  auto: 1
+                  value: null
+                exclude_domains:
+                  auto: 1
+                  value: null
+                include_domains:
+                  auto: 1
+                  value: null
+                query:
+                  auto: 1
+                  value: null
+                search_depth:
+                  auto: 1
+                  value: null
+                start_date:
+                  auto: 1
+                  value: null
+                time_range:
+                  auto: 1
+                  value: null
+                topic:
+                  auto: 1
+                  value: null
+              provider_name: langgenius/tavily/tavily
+              provider_show_name: langgenius/tavily/tavily
+              settings:
+                auto_parameters:
+                  value:
+                    type: constant
+                    value: true
+                chunks_per_source:
+                  value:
+                    type: constant
+                    value: 3
+                include_answer:
+                  value:
+                    type: constant
+                    value: basic
+                include_favicon:
+                  value:
+                    type: constant
+                    value: false
+                include_image_descriptions:
+                  value:
+                    type: constant
+                    value: false
+                include_images:
+                  value:
+                    type: constant
+                    value: false
+                include_raw_content:
+                  value:
+                    type: constant
+                    value: 'false'
+                include_usage:
+                  value:
+                    type: constant
+                    value: false
+                max_results:
+                  value:
+                    type: constant
+                    value: 5
+                project_id:
+                  value:
+                    type: mixed
+                    value: null
+              tool_description: A search engine tool built specifically for AI agents
+                (LLMs), delivering real-time, accurate, and factual results at speed.
+              tool_label: Tavily Search
+              tool_name: tavily_search
+              type: builtin
+        agent_strategy_label: FunctionCalling
+        agent_strategy_name: function_calling
+        agent_strategy_provider_name: langgenius/agent/agent
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          window:
+            enabled: false
+            size: 50
+        meta:
+          minimum_dify_version: 1.7.0
+          version: 0.0.2
+        output_schema: {}
+        plugin_unique_identifier: langgenius/agent:0.0.34@4b41a374567eb7cb226ee2f851513794566956008f1166c63205efc921be72d8
+        selected: true
+        title: Agent
+        tool_node_version: '2'
+        type: agent
+      height: 187
+      id: '1774664508889'
+      position:
+        x: 381
+        y: 282
+      positionAbsolute:
+        x: 381
+        y: 282
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1774664508889.text#}}
+
+          {{#1774664508889.files#}}'
+        selected: false
+        title: Answer
+        type: answer
+        variables: []
+      height: 101
+      id: answer
+      position:
+        x: 702.9739670999406
+        y: 282
+      positionAbsolute:
+        x: 702.9739670999406
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: 5.1248958638653335
+      y: 109.43618452710344
+      zoom: 0.8705505632961265
+  rag_pipeline_variables: []
